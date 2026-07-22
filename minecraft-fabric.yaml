@@ -6,6 +6,11 @@ description: Fabric mod-loader server for Minecraft Java.
 
 runtime:
   image: itzg/minecraft-server:java21
+  image_variable: java_version
+  image_variants:
+    '17': itzg/minecraft-server:java17
+    '21': itzg/minecraft-server:java21
+    '25': itzg/minecraft-server:java25
   stop_command: stop
   stop_timeout: 60s
   environment:
@@ -22,6 +27,12 @@ ports:
     required: true
 
 variables:
+  - key: java_version
+    name: Java version
+    type: select
+    default: '21'
+    required: true
+    options: ['17', '21', '25']
   - key: version
     name: Minecraft version
     type: string
