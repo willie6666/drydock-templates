@@ -62,7 +62,10 @@ variables:
     environment: ONLINE_MODE
 
 backup:
-  mode: stop
+  mode: command
+  before: [save-off, save-all flush]
+  after: [save-on]
+  wait_after_before: 3s
 
 health:
   type: log
