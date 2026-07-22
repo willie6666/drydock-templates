@@ -1,0 +1,58 @@
+schema: 1
+id: minecraft-paper
+version: 1.0.0
+name: Minecraft Paper
+description: High-performance Paper Minecraft Java server with plugin support.
+
+runtime:
+  image: itzg/minecraft-server:java21
+  stop_command: stop
+  stop_timeout: 45s
+  environment:
+    EULA: 'TRUE'
+    TYPE: PAPER
+    MEMORY: '{{server.memory_mb}}M'
+    SERVER_PORT: '{{allocation.primary.port}}'
+
+ports:
+  - name: game
+    protocol: tcp
+    default: 25565
+    primary: true
+    required: true
+
+variables:
+  - key: version
+    name: Minecraft version
+    type: string
+    default: LATEST
+    required: true
+    environment: VERSION
+  - key: motd
+    name: Message of the day
+    type: string
+    default: A Drydock Paper server
+    environment: MOTD
+  - key: difficulty
+    name: Difficulty
+    type: select
+    default: normal
+    options: [peaceful, easy, normal, hard]
+    environment: DIFFICULTY
+  - key: max_players
+    name: Maximum players
+    type: integer
+    default: 20
+    environment: MAX_PLAYERS
+  - key: online_mode
+    name: Online mode
+    type: boolean
+    default: true
+    environment: ONLINE_MODE
+
+backup:
+  mode: stop
+
+health:
+  type: log
+  ready_pattern: Done
