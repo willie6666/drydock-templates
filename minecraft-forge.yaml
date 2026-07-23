@@ -17,7 +17,7 @@ runtime:
     EULA: 'TRUE'
     TYPE: FORGE
     MEMORY: '{{server.memory_mb}}M'
-    SERVER_PORT: '{{allocation.primary.port}}'
+    SERVER_PORT: '{{allocation.primary.internal_port}}'
 
 ports:
   - name: game
