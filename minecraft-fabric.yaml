@@ -27,6 +27,11 @@ ports:
     required: true
 
 variables:
+  - key: startup_args
+    name: Startup arguments
+    type: string
+    default: ''
+    environment: JVM_OPTS
   - key: java_version
     name: Java version
     type: select

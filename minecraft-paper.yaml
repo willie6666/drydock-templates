@@ -55,6 +55,23 @@ variables:
     type: integer
     default: 20
     environment: MAX_PLAYERS
+    access:
+      default: read_only
+      rules:
+        - roles:
+            system_keys: [administrator]
+          mode: edit
+        - roles:
+            system_keys: [user]
+          mode: edit
+          constraints:
+            minimum: 1
+            maximum: 50
+  - key: startup_args
+    name: Startup arguments
+    type: string
+    default: ''
+    environment: JVM_OPTS
   - key: online_mode
     name: Online mode
     type: boolean
