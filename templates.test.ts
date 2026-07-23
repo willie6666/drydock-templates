@@ -11,8 +11,24 @@ describe('Minecraft Template examples', () => {
   it.each(Object.entries(templates))(
     '%s configures the game with the internal Container port',
     (_name, source) => {
+      expect(source).toContain('version: 1.2.0')
       expect(source).toContain("SERVER_PORT: '{{allocation.primary.internal_port}}'")
+      expect(source).toContain('auto_restart:')
+      expect(source).toContain('max_attempts: 3')
       expect(source).not.toContain("SERVER_PORT: '{{allocation.primary.port}}'")
     },
   )
+
+  it.each(Object.entries(templates))('%s documents every Variable', (_name, source) => {
+    const variableCount = source.match(/^ {2}- key:/gm)?.length ?? 0
+    const descriptionCount = source.match(/^ {4}description:/gm)?.length ?? 0
+    expect(descriptionCount).toBe(variableCount)
+  })
+
+  it('demonstrates typed access constraints and the safe implicit access default', () => {
+    expect(paper).toContain('enum: [easy, normal, hard]')
+    expect(paper).toContain('max_length: 120')
+    expect(paper).toContain("pattern: '^[^\\r\\n]*$'")
+    expect(paper).toContain('system_keys: [administrator]')
+  })
 })

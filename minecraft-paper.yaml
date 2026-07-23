@@ -1,6 +1,6 @@
 schema: 1
 id: minecraft-paper
-version: 1.0.0
+version: 1.2.0
 name: Minecraft Paper
 description: High-performance Paper Minecraft Java server with plugin support.
 
@@ -29,29 +29,62 @@ ports:
 variables:
   - key: java_version
     name: Java version
+    description: Java runtime image used to start the Paper server.
     type: select
     default: '25'
     required: true
     options: ['17', '21', '25']
   - key: version
     name: Minecraft version
+    description: Minecraft release to install; use LATEST for the newest supported release.
     type: string
     default: LATEST
     required: true
     environment: VERSION
   - key: motd
     name: Message of the day
+    description: Short message shown for this server in the multiplayer server list.
     type: string
     default: A Drydock Paper server
     environment: MOTD
+    access:
+      rules:
+        - roles:
+            system_keys: [administrator]
+          mode: edit
+          constraints:
+            min_length: 1
+            max_length: 120
+            pattern: '^[^\r\n]*$'
+        - roles:
+            system_keys: [user]
+          mode: edit
+          constraints:
+            min_length: 1
+            max_length: 120
+            pattern: '^[^\r\n]*$'
   - key: difficulty
     name: Difficulty
+    description: Default gameplay difficulty for newly loaded worlds.
     type: select
     default: normal
     options: [peaceful, easy, normal, hard]
     environment: DIFFICULTY
+    access:
+      rules:
+        - roles:
+            system_keys: [administrator]
+          mode: edit
+          constraints:
+            enum: [peaceful, easy, normal, hard]
+        - roles:
+            system_keys: [user]
+          mode: edit
+          constraints:
+            enum: [easy, normal, hard]
   - key: max_players
     name: Maximum players
+    description: Maximum number of players allowed to connect at the same time.
     type: integer
     default: 20
     environment: MAX_PLAYERS
@@ -69,14 +102,21 @@ variables:
             maximum: 50
   - key: startup_args
     name: Startup arguments
+    description: Additional JVM arguments passed to the Minecraft server process.
     type: string
     default: ''
     environment: JVM_OPTS
   - key: online_mode
     name: Online mode
+    description: Verify player accounts with Mojang services before allowing connections.
     type: boolean
     default: true
     environment: ONLINE_MODE
+    access:
+      rules:
+        - roles:
+            system_keys: [administrator]
+          mode: edit
 
 backup:
   mode: command
@@ -87,3 +127,8 @@ backup:
 health:
   type: log
   ready_pattern: Done
+
+auto_restart:
+  enabled_by_default: false
+  window_seconds: 60
+  max_attempts: 3

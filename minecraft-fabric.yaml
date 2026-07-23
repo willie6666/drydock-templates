@@ -1,6 +1,6 @@
 schema: 1
 id: minecraft-fabric
-version: 1.0.0
+version: 1.2.0
 name: Minecraft Fabric
 description: Fabric mod-loader server for Minecraft Java.
 
@@ -29,39 +29,46 @@ ports:
 variables:
   - key: startup_args
     name: Startup arguments
+    description: Additional JVM arguments passed to the Minecraft server process.
     type: string
     default: ''
     environment: JVM_OPTS
   - key: java_version
     name: Java version
+    description: Java runtime image used to start the Fabric server.
     type: select
     default: '21'
     required: true
     options: ['17', '21', '25']
   - key: version
     name: Minecraft version
+    description: Minecraft release to install; use LATEST for the newest supported release.
     type: string
     default: LATEST
     required: true
     environment: VERSION
   - key: motd
     name: Message of the day
+    description: Short message shown for this server in the multiplayer server list.
     type: string
     default: A Drydock Fabric server
     environment: MOTD
   - key: difficulty
     name: Difficulty
+    description: Default gameplay difficulty for newly loaded worlds.
     type: select
     default: normal
     options: [peaceful, easy, normal, hard]
     environment: DIFFICULTY
   - key: max_players
     name: Maximum players
+    description: Maximum number of players allowed to connect at the same time.
     type: integer
     default: 20
     environment: MAX_PLAYERS
   - key: online_mode
     name: Online mode
+    description: Verify player accounts with Mojang services before allowing connections.
     type: boolean
     default: true
     environment: ONLINE_MODE
@@ -75,3 +82,8 @@ backup:
 health:
   type: log
   ready_pattern: Done
+
+auto_restart:
+  enabled_by_default: false
+  window_seconds: 60
+  max_attempts: 3
