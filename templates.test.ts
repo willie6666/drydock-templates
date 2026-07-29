@@ -11,9 +11,10 @@ describe('Minecraft Template examples', () => {
   it.each(Object.entries(templates))(
     '%s configures the game with the internal Container port',
     (_name, source) => {
-      expect(source).toContain('version: 1.2.0')
+      expect(source).toContain('version: 1.3.0')
       expect(source).toContain("SERVER_PORT: '{{allocation.primary.internal_port}}'")
       expect(source).toContain('auto_restart:')
+      expect(source).toContain('delay_seconds: 5')
       expect(source).toContain('max_attempts: 3')
       expect(source).not.toContain("SERVER_PORT: '{{allocation.primary.port}}'")
     },

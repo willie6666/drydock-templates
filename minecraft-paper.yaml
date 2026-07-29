@@ -1,6 +1,6 @@
 schema: 1
 id: minecraft-paper
-version: 1.2.0
+version: 1.3.0
 name: Minecraft Paper
 description: High-performance Paper Minecraft Java server with plugin support.
 
@@ -130,5 +130,6 @@ health:
 
 auto_restart:
   enabled_by_default: false
+  delay_seconds: 5
   window_seconds: 60
   max_attempts: 3
