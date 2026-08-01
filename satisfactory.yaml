@@ -17,13 +17,14 @@ runtime:
     HOME: /home/container
     SERVER_PORT: '{{allocation.game.internal_port}}'
     RELIABLE_PORT: '{{allocation.reliable.internal_port}}'
+    RELIABLE_EXTERNAL_PORT: '{{allocation.reliable.port}}'
   script:
     interpreter: /bin/bash
     content: |
       exec ./Engine/Binaries/Linux/*-Linux-Shipping FactoryGame \
         -Port="$SERVER_PORT" \
         -ReliablePort="$RELIABLE_PORT" \
-        -ExternalReliablePort="$RELIABLE_PORT"
+        -ExternalReliablePort="$RELIABLE_EXTERNAL_PORT"
   stop:
     mode: signal
     signal: SIGINT
@@ -38,7 +39,7 @@ ports:
       required: true,
       translation: forbidden,
     }
-  - { name: reliable, protocol: tcp, default: 8888, required: true, translation: forbidden }
+  - { name: reliable, protocol: tcp, default: 8888, required: true, translation: allowed }
 
 variables:
   - { key: auto_update, name: Automatic Updates, type: boolean, default: true, required: true }
@@ -86,7 +87,11 @@ install:
       [[ -z "$SRCDS_BETAID" || "$SRCDS_BETAID" == "public" ]] || branch_args+=( -beta "$SRCDS_BETAID" )
       [[ -z "$SRCDS_BETAPASS" ]] || branch_args+=( -betapassword "$SRCDS_BETAPASS" )
       ./steamcmd.sh +force_install_dir /mnt/server +login anonymous +app_update 1690800 "${branch_args[@]}" validate +quit
+      mkdir -p /mnt/server/.steam/sdk32 /mnt/server/.steam/sdk64
+      ln -sfn ../../steamcmd/linux32/steamclient.so /mnt/server/.steam/sdk32/steamclient.so
+      ln -sfn ../../steamcmd/linux64/steamclient.so /mnt/server/.steam/sdk64/steamclient.so
       test -n "$(find /mnt/server/Engine/Binaries/Linux -maxdepth 1 -name '*-Linux-Shipping' -print -quit)"
+      test -e /mnt/server/.steam/sdk64/steamclient.so
   timeout: 45m
 
 lifecycle:

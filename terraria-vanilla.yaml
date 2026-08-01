@@ -63,16 +63,32 @@ install:
       apt-get install -y curl unzip jq
       cd /mnt/server
       version="$TERRARIA_VERSION"
-      if [[ "$version" == "latest" ]]; then
-        version="$(curl -fsSL https://terraria.org/api/get/dedicated-servers-names | jq -r '.[0]')"
+      if [[ -z "$version" || "$version" == "latest" ]]; then
+        archive_name="$(curl -fsSL https://terraria.org/api/get/dedicated-servers-names | jq -er '.[0]')"
+        download_link="https://terraria.org/api/download/pc-dedicated-server/${archive_name}"
+      else
+        clean_version="${version//./}"
+        [[ "$clean_version" =~ ^[0-9]+$ ]] || { echo "Invalid Terraria version." >&2; exit 2; }
+        download_link="$(
+          curl -fsSL https://terraria.wiki.gg/wiki/Server#Downloads \
+            | grep -Eo 'https://terraria\.org/api/download/pc-dedicated-server/terraria-server-[0-9]+\.zip' \
+            | awk -v version="$clean_version" 'index($0, "terraria-server-" version ".zip") && result == "" { result = $0 } END { print result }' \
+            || true
+        )"
+        [[ -n "$download_link" ]] || { echo "Terraria version was not found in upstream downloads." >&2; exit 2; }
+        archive_name="${download_link##*/}"
       fi
-      curl -fsSL "https://terraria.org/api/download/pc-dedicated-server/${version}" -o server.zip
-      unzip server.zip
-      directory="${version%%-*}"
-      cp -R "$directory/Linux/." /mnt/server/
+      [[ "$archive_name" =~ ^terraria-server-[0-9]+\.zip$ ]] || { echo "Invalid Terraria archive name." >&2; exit 2; }
+      curl -fsSL "$download_link" -o "$archive_name"
+      unzip -q "$archive_name"
+      linux_directory="$(find /mnt/server -mindepth 2 -maxdepth 2 -type d -name Linux -print -quit)"
+      [[ -n "$linux_directory" ]] || { echo "Terraria Linux server directory was not found." >&2; exit 2; }
+      extracted_directory="$(dirname "$linux_directory")"
+      cp -R "$linux_directory/." /mnt/server/
       chmod +x TerrariaServer.bin.x86_64
       mkdir -p saves/Worlds
-      rm -rf server.zip "$directory"
+      rm -f "$archive_name"
+      rm -rf "$extracted_directory"
   timeout: 30m
 
 config:
