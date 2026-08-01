@@ -49,6 +49,7 @@ describe('schema 2 compatibility examples', () => {
 
   it('covers Satisfactory platform, port, updater, config, and readiness constraints', () => {
     expect(satisfactory).toContain('architectures: [amd64]')
+    expect(satisfactory).toContain('version: 1.0.1')
     expect(satisfactory.match(/translation: forbidden/g)).toHaveLength(1)
     expect(satisfactory.match(/translation: allowed/g)).toHaveLength(1)
     expect(satisfactory).toContain("RELIABLE_EXTERNAL_PORT: '{{allocation.reliable.port}}'")
@@ -64,5 +65,7 @@ describe('schema 2 compatibility examples', () => {
     expect(satisfactory).toContain('signal: SIGINT')
     expect(satisfactory).toContain('adapter: ini')
     expect(satisfactory).toContain('ready_patterns: [Engine Initialization]')
+    expect(satisfactory.match(/for attempt in 1 2 3/g)).toHaveLength(2)
+    expect(satisfactory).toContain('SteamCMD app update failed on attempt')
   })
 })

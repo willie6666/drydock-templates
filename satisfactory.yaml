@@ -1,6 +1,6 @@
 schema: 2
 id: satisfactory
-version: 1.0.0
+version: 1.0.1
 name: Satisfactory
 description: Satisfactory dedicated server with SteamCMD updates and persistent Unreal Engine data.
 
@@ -86,7 +86,15 @@ install:
       branch_args=()
       [[ -z "$SRCDS_BETAID" || "$SRCDS_BETAID" == "public" ]] || branch_args+=( -beta "$SRCDS_BETAID" )
       [[ -z "$SRCDS_BETAPASS" ]] || branch_args+=( -betapassword "$SRCDS_BETAPASS" )
-      ./steamcmd.sh +force_install_dir /mnt/server +login anonymous +app_update 1690800 "${branch_args[@]}" validate +quit
+      for attempt in 1 2 3; do
+        if ./steamcmd.sh +force_install_dir /mnt/server +login anonymous +app_update 1690800 "${branch_args[@]}" validate +quit; then
+          break
+        fi
+        [[ "$attempt" -lt 3 ]] || exit 1
+        delay=$((attempt * 10))
+        echo "SteamCMD app update failed on attempt $attempt; retrying in $delay seconds..."
+        sleep "$delay"
+      done
       binary="$(find /mnt/server/Engine/Binaries/Linux -maxdepth 1 -type f -name '*-Linux-Shipping' -print -quit)"
       [[ -n "$binary" ]]
       chmod +x "$binary"
@@ -121,7 +129,15 @@ lifecycle:
         branch=()
         [[ -z "$SRCDS_BETAID" || "$SRCDS_BETAID" == "public" ]] || branch+=( -beta "$SRCDS_BETAID" )
         [[ -z "$SRCDS_BETAPASS" ]] || branch+=( -betapassword "$SRCDS_BETAPASS" )
-        /home/container/steamcmd/steamcmd.sh +force_install_dir /home/container +login anonymous +app_update 1690800 "${branch[@]}" "${validate[@]}" +quit
+        for attempt in 1 2 3; do
+          if /home/container/steamcmd/steamcmd.sh +force_install_dir /home/container +login anonymous +app_update 1690800 "${branch[@]}" "${validate[@]}" +quit; then
+            break
+          fi
+          [[ "$attempt" -lt 3 ]] || exit 1
+          delay=$((attempt * 10))
+          echo "SteamCMD app update failed on attempt $attempt; retrying in $delay seconds..."
+          sleep "$delay"
+        done
 
 config:
   files:
