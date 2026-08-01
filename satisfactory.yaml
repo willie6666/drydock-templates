@@ -87,6 +87,10 @@ install:
       [[ -z "$SRCDS_BETAID" || "$SRCDS_BETAID" == "public" ]] || branch_args+=( -beta "$SRCDS_BETAID" )
       [[ -z "$SRCDS_BETAPASS" ]] || branch_args+=( -betapassword "$SRCDS_BETAPASS" )
       ./steamcmd.sh +force_install_dir /mnt/server +login anonymous +app_update 1690800 "${branch_args[@]}" validate +quit
+      binary="$(find /mnt/server/Engine/Binaries/Linux -maxdepth 1 -type f -name '*-Linux-Shipping' -print -quit)"
+      [[ -n "$binary" ]]
+      chmod +x "$binary"
+      test -x "$binary"
       mkdir -p /mnt/server/.steam/sdk32 /mnt/server/.steam/sdk64
       ln -sfn ../../steamcmd/linux32/steamclient.so /mnt/server/.steam/sdk32/steamclient.so
       ln -sfn ../../steamcmd/linux64/steamclient.so /mnt/server/.steam/sdk64/steamclient.so
@@ -101,6 +105,7 @@ lifecycle:
     working_directory: /home/container
     sandbox: compatible
     environment:
+      HOME: /home/container
       AUTO_UPDATE: '{{var.auto_update}}'
       VALIDATE: '{{var.validate_files}}'
       SRCDS_BETAID: '{{var.branch}}'
