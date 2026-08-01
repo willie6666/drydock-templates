@@ -95,6 +95,7 @@ install:
       ln -sfn ../../steamcmd/linux32/steamclient.so /mnt/server/.steam/sdk32/steamclient.so
       ln -sfn ../../steamcmd/linux64/steamclient.so /mnt/server/.steam/sdk64/steamclient.so
       test -n "$(find /mnt/server/Engine/Binaries/Linux -maxdepth 1 -name '*-Linux-Shipping' -print -quit)"
+      test -e /mnt/server/.steam/sdk32/steamclient.so
       test -e /mnt/server/.steam/sdk64/steamclient.so
   timeout: 45m
 
