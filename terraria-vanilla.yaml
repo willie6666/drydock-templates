@@ -1,0 +1,93 @@
+schema: 2
+id: terraria-vanilla
+version: 1.0.0
+name: Terraria Vanilla
+description: Vanilla Terraria dedicated server using the upstream-compatible Debian installer flow.
+
+runtime:
+  image: ghcr.io/ptero-eggs/yolks:debian
+  command: [./TerrariaServer.bin.x86_64, -config, serverconfig.txt]
+  data_path: /home/container
+  working_directory: /home/container
+  sandbox: compatible
+  environment:
+    HOME: /home/container
+  stop:
+    mode: command
+    command: exit
+    timeout: 30s
+
+ports:
+  - name: game
+    protocol: tcp
+    default: 7777
+    primary: true
+    required: true
+
+variables:
+  - { key: version, name: Terraria Version, type: string, default: latest, required: true }
+  - { key: world_name, name: World Name, type: string, default: world, required: true }
+  - { key: max_players, name: Max Players, type: integer, default: 8, required: true }
+  - {
+      key: world_size,
+      name: World Size,
+      type: select,
+      default: '1',
+      options: ['1', '2', '3'],
+      required: true,
+    }
+  - {
+      key: difficulty,
+      name: Difficulty,
+      type: select,
+      default: '0',
+      options: ['0', '1', '2', '3'],
+      required: true,
+    }
+  - { key: motd, name: MOTD, type: string, default: Welcome!, required: true }
+  - { key: seed, name: World Seed, type: string, default: random }
+  - { key: password, name: Password, type: password }
+
+install:
+  image: ghcr.io/ptero-eggs/installers:debian
+  sandbox: compatible
+  data_path: /mnt/server
+  working_directory: /mnt/server
+  environment:
+    TERRARIA_VERSION: '{{var.version}}'
+  script:
+    interpreter: /bin/bash
+    content: |
+      set -euo pipefail
+      apt-get update
+      apt-get install -y curl unzip jq
+      cd /mnt/server
+      version="$TERRARIA_VERSION"
+      if [[ "$version" == "latest" ]]; then
+        version="$(curl -fsSL https://terraria.org/api/get/dedicated-servers-names | jq -r '.[0]')"
+      fi
+      curl -fsSL "https://terraria.org/api/download/pc-dedicated-server/${version}" -o server.zip
+      unzip server.zip
+      directory="${version%%-*}"
+      cp -R "$directory/Linux/." /mnt/server/
+      chmod +x TerrariaServer.bin.x86_64
+      mkdir -p saves/Worlds
+      rm -rf server.zip "$directory"
+  timeout: 30m
+
+config:
+  files:
+    - path: serverconfig.txt
+      adapter: properties
+      mode: merge
+      entries:
+        - { key: worldpath, value: /home/container/saves/Worlds }
+        - { key: worldname, value: '{{var.world_name}}' }
+        - { key: world, value: '/home/container/saves/Worlds/{{var.world_name}}.wld' }
+        - { key: autocreate, value: '{{var.world_size}}' }
+        - { key: difficulty, value: '{{var.difficulty}}' }
+        - { key: port, value: '{{allocation.game.internal_port}}' }
+        - { key: maxplayers, value: '{{var.max_players}}' }
+        - { key: motd, value: '{{var.motd}}' }
+        - { key: seed, value: '{{var.seed}}' }
+        - { key: password, value: '{{var.password}}', on_missing: create }

@@ -1,0 +1,148 @@
+schema: 2
+id: satisfactory
+version: 1.0.0
+name: Satisfactory
+description: Satisfactory dedicated server with SteamCMD updates and persistent Unreal Engine data.
+
+platform:
+  os: [linux]
+  architectures: [amd64]
+
+runtime:
+  image: ghcr.io/ptero-eggs/steamcmd:debian
+  data_path: /home/container
+  working_directory: /home/container
+  sandbox: compatible
+  environment:
+    HOME: /home/container
+    SERVER_PORT: '{{allocation.game.internal_port}}'
+    RELIABLE_PORT: '{{allocation.reliable.internal_port}}'
+  script:
+    interpreter: /bin/bash
+    content: |
+      exec ./Engine/Binaries/Linux/*-Linux-Shipping FactoryGame \
+        -Port="$SERVER_PORT" \
+        -ReliablePort="$RELIABLE_PORT" \
+        -ExternalReliablePort="$RELIABLE_PORT"
+  stop:
+    mode: signal
+    signal: SIGINT
+    timeout: 30s
+
+ports:
+  - {
+      name: game,
+      protocol: tcp_udp,
+      default: 7777,
+      primary: true,
+      required: true,
+      translation: forbidden,
+    }
+  - { name: reliable, protocol: tcp, default: 8888, required: true, translation: forbidden }
+
+variables:
+  - { key: auto_update, name: Automatic Updates, type: boolean, default: true, required: true }
+  - {
+      key: validate_files,
+      name: Validate Server Files,
+      type: boolean,
+      default: false,
+      required: true,
+    }
+  - { key: max_players, name: Max Players, type: integer, default: 4, required: true }
+  - { key: num_autosaves, name: Rotating Autosaves, type: integer, default: 3, required: true }
+  - {
+      key: initial_timeout,
+      name: Initial Connection Timeout,
+      type: number,
+      default: 30,
+      required: true,
+    }
+  - { key: connection_timeout, name: Connection Timeout, type: number, default: 20, required: true }
+  - { key: branch, name: Steam Branch, type: string, default: public }
+  - { key: branch_password, name: Branch Password, type: password }
+
+install:
+  image: ghcr.io/ptero-eggs/installers:debian
+  sandbox: compatible
+  data_path: /mnt/server
+  working_directory: /mnt/server
+  environment:
+    SRCDS_BETAID: '{{var.branch}}'
+    SRCDS_BETAPASS: '{{var.branch_password}}'
+  script:
+    interpreter: /bin/bash
+    content: |
+      set -euo pipefail
+      apt-get update
+      apt-get install -y curl tar
+      cd /tmp
+      curl -fsSL -o steamcmd.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+      mkdir -p /mnt/server/steamcmd
+      tar -xzf steamcmd.tar.gz -C /mnt/server/steamcmd
+      chown -R root:root /mnt/server
+      cd /mnt/server/steamcmd
+      branch_args=()
+      [[ -z "$SRCDS_BETAID" || "$SRCDS_BETAID" == "public" ]] || branch_args+=( -beta "$SRCDS_BETAID" )
+      [[ -z "$SRCDS_BETAPASS" ]] || branch_args+=( -betapassword "$SRCDS_BETAPASS" )
+      ./steamcmd.sh +force_install_dir /mnt/server +login anonymous +app_update 1690800 "${branch_args[@]}" validate +quit
+      test -n "$(find /mnt/server/Engine/Binaries/Linux -maxdepth 1 -name '*-Linux-Shipping' -print -quit)"
+  timeout: 45m
+
+lifecycle:
+  before_start:
+    image: ghcr.io/ptero-eggs/steamcmd:debian
+    data_path: /home/container
+    working_directory: /home/container
+    sandbox: compatible
+    environment:
+      AUTO_UPDATE: '{{var.auto_update}}'
+      VALIDATE: '{{var.validate_files}}'
+      SRCDS_BETAID: '{{var.branch}}'
+      SRCDS_BETAPASS: '{{var.branch_password}}'
+    script:
+      interpreter: /bin/bash
+      content: |
+        set -euo pipefail
+        [[ "$AUTO_UPDATE" == "true" ]] || exit 0
+        validate=()
+        [[ "$VALIDATE" == "true" ]] && validate=( validate )
+        branch=()
+        [[ -z "$SRCDS_BETAID" || "$SRCDS_BETAID" == "public" ]] || branch+=( -beta "$SRCDS_BETAID" )
+        [[ -z "$SRCDS_BETAPASS" ]] || branch+=( -betapassword "$SRCDS_BETAPASS" )
+        /home/container/steamcmd/steamcmd.sh +force_install_dir /home/container +login anonymous +app_update 1690800 "${branch[@]}" "${validate[@]}" +quit
+
+config:
+  files:
+    - path: FactoryGame/Saved/Config/LinuxServer/Game.ini
+      adapter: ini
+      mode: merge
+      entries:
+        - section: /Script/Engine.GameSession
+          key: MaxPlayers
+          value: '{{var.max_players}}'
+    - path: FactoryGame/Saved/Config/LinuxServer/Engine.ini
+      adapter: ini
+      mode: merge
+      entries:
+        - {
+            section: /Script/FactoryGame.FGSaveSession,
+            key: mNumRotatingAutosaves,
+            value: '{{var.num_autosaves}}',
+          }
+        - {
+            section: /Script/OnlineSubsystemUtils.IpNetDriver,
+            key: InitialConnectTimeout,
+            value: '{{var.initial_timeout}}',
+          }
+        - {
+            section: /Script/OnlineSubsystemUtils.IpNetDriver,
+            key: ConnectionTimeout,
+            value: '{{var.connection_timeout}}',
+          }
+
+health:
+  type: log
+  ready_patterns: [Engine Initialization]
+  timeout: 5m
+  interval: 1s

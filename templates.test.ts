@@ -4,6 +4,8 @@ import fabric from './minecraft-fabric.yaml?raw'
 import forge from './minecraft-forge.yaml?raw'
 import paper from './minecraft-paper.yaml?raw'
 import vanilla from './minecraft-vanilla.yaml?raw'
+import satisfactory from './satisfactory.yaml?raw'
+import terraria from './terraria-vanilla.yaml?raw'
 
 const templates = { fabric, forge, paper, vanilla }
 
@@ -31,5 +33,21 @@ describe('Minecraft Template examples', () => {
     expect(paper).toContain('max_length: 120')
     expect(paper).toContain("pattern: '^[^\\r\\n]*$'")
     expect(paper).toContain('system_keys: [administrator]')
+  })
+})
+
+describe('schema 2 compatibility examples', () => {
+  it('covers Terraria Egg-compatible paths and graceful console stop', () => {
+    expect(terraria).toContain('data_path: /mnt/server')
+    expect(terraria).toContain('data_path: /home/container')
+    expect(terraria).toContain('mode: command')
+  })
+
+  it('covers Satisfactory platform, port, updater, config, and readiness constraints', () => {
+    expect(satisfactory).toContain('architectures: [amd64]')
+    expect(satisfactory.match(/translation: forbidden/g)).toHaveLength(2)
+    expect(satisfactory).toContain('signal: SIGINT')
+    expect(satisfactory).toContain('adapter: ini')
+    expect(satisfactory).toContain('ready_patterns: [Engine Initialization]')
   })
 })
