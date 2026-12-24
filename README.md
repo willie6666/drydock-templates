@@ -1,28 +1,34 @@
 # Drydock Templates
 
-Game server Templates for [Drydock Panel](https://github.com/willie6666/drydock-panel).
+Game server Templates for [Drydock Panel](https://github.com/willie6666/drydock-panel), sorted into one folder per
+game.
 
-| File                     | Game                    | Version | Schema |
-| ------------------------ | ----------------------- | ------- | ------ |
-| `minecraft-vanilla.yaml` | Minecraft Java, Vanilla | `1.3.0` | 1      |
-| `minecraft-paper.yaml`   | Minecraft Java, Paper   | `1.3.0` | 1      |
-| `minecraft-fabric.yaml`  | Minecraft Java, Fabric  | `1.3.0` | 1      |
-| `minecraft-forge.yaml`   | Minecraft Java, Forge   | `1.3.0` | 1      |
-| `terraria-vanilla.yaml`  | Terraria, Vanilla       | `1.0.0` | 2      |
-| `satisfactory.yaml`      | Satisfactory (amd64)    | `1.0.1` | 2      |
+| Category                       | Template               | Version | Schema |
+| ------------------------------ | ---------------------- | ------- | ------ |
+| [`minecraft`](minecraft)       | `minecraft-vanilla`    | `1.3.0` | 1      |
+|                                | `minecraft-paper`      | `1.3.0` | 1      |
+|                                | `minecraft-fabric`     | `1.3.0` | 1      |
+|                                | `minecraft-forge`      | `1.3.0` | 1      |
+| [`terraria`](terraria)         | `terraria-vanilla`     | `1.0.0` | 2      |
+| [`satisfactory`](satisfactory) | `satisfactory` (amd64) | `1.0.1` | 2      |
 
-## Use a Template
+## Use these Templates
 
-1. Download the YAML file.
-2. In the Panel, open **Templates**, choose the file, and select **Validate**.
-3. Review the image, variables, and any game EULA, then select **Create Template**.
+Add the whole repository to the Panel:
 
-The Panel pins the image digests and publishes the version right away.
+1. Open **Templates** and select **Add repository**.
+2. Enter `https://github.com/willie6666/drydock-templates`.
+3. If the repository is private, add a GitHub fine-grained access token with read-only **Contents** access.
 
-## Change a Template
+The Panel imports and publishes every Template. Select **Sync now** later to get new Templates and newer versions.
+Existing Servers keep the version they were created with.
 
+To use a single Template instead, download its YAML file and choose **Import Template**.
+
+## Add or change a Template
+
+- Save it as `<category>/<id>.yaml`. The folder name is the category shown in the Panel.
 - Raise `version` with every change. Published versions are immutable, so the Panel only accepts a higher one.
-- Keep the file name the same as `id`.
 - Give every Variable a `description`.
 - The format is documented in `docs/specs/TEMPLATE.md` in the drydock-panel repository.
 
